@@ -264,7 +264,7 @@ diag, _ := client.DiagnoseAuth(ctx)
 以**每平台一个**预编译零依赖二进制发布：linux（amd64/arm64/arm）、
 macOS（amd64/arm64）、Windows（amd64）——下载、`chmod +x`、对照
 `SHA256SUMS` 校验即可；或
-`go install github.com/mickeyzzc/onvif-go/v2/cmd/onvif@v2.7.0`。
+`go install github.com/mickeyzzc/onvif-go/v2/cmd/onvif@v2.7.6`。
 
 哪个子命令干什么：`discover` 扫描局域网（WS-Discovery）；`quick`
 交互式体检单台相机（连接、流地址、带防护的 PTZ 演示）；`diagnostics`

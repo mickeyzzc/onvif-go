@@ -204,3 +204,27 @@ func docsHostAllowed(host string) bool {
 	}
 	return strings.HasPrefix(h, "192.168.")
 }
+
+// TestReadmeInstallVersionMatchesChangelog guards the go install line:
+// a release that forgets the README leaves users on an old version.
+func TestReadmeInstallVersionMatchesChangelog(t *testing.T) {
+	changelog, err := os.ReadFile("CHANGELOG.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	re := regexp.MustCompile(`(?m)^## \[v(\d+\.\d+\.\d+)\]`)
+	m := re.FindSubmatch(changelog)
+	if m == nil {
+		t.Fatal("CHANGELOG.md has no released version section")
+	}
+	latest := string(m[1])
+	for _, file := range []string{"README.md", "README.zh-CN.md"} {
+		readme, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(string(readme), "cmd/onvif@v"+latest) {
+			t.Errorf("%s: go install line must reference v%s (latest CHANGELOG release)", file, latest)
+		}
+	}
+}

@@ -317,7 +317,7 @@ zero-dependency binary per platform (linux amd64/arm64/arm, macOS
 amd64/arm64, Windows amd64) on
 [every release](https://github.com/mickeyzzc/onvif-go/releases):
 download, `chmod +x`, verify against `SHA256SUMS`. Or
-`go install github.com/mickeyzzc/onvif-go/v2/cmd/onvif@v2.7.0`.
+`go install github.com/mickeyzzc/onvif-go/v2/cmd/onvif@v2.7.6`.
 
 Which subcommand for which job: `discover` scans the LAN
 (WS-Discovery), `quick` interactively sanity-checks one camera
