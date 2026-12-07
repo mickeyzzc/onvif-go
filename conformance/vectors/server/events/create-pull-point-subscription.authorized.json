@@ -24,7 +24,7 @@
     "http_status": 200,
     "soap_action": "CreatePullPointSubscriptionResponse",
     "assertions": [
-      { "xpath": "//tev:SubscriptionReference/wsnt:Address", "op": "present" }
+      { "xpath": "//tev:SubscriptionReference/wsa:Address", "op": "present" }
     ]
   },
   "normalize": ["session-id", "utc-time"]

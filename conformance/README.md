@@ -84,7 +84,8 @@ vector has a unique `id` of the form `<kind>/<service>/<action>/<case>`.
 
 - `expect.ok` (bool) is required.
 - When `ok` is true, `expect.fields` maps a documented path to the
-  expected scalar value (`[index]` is allowed). Each harness maps the
+  expected scalar value (`[index]` is allowed). Scalars compare
+  **numerically** when both sides parse as numbers (`1` == `1.0`). Each harness maps the
   path to its own public model; the path vocabulary is
   `<domain>.<field>` (`device.manufacturer`, `media.stream_uri`,
   `media.profiles[0].token`, `ptz.status.pan`,
@@ -111,6 +112,12 @@ A harness implementing a rule must pass two tests: two documents that
 differ only in the masked field compare equal, and a document with any
 other byte changed compares different. The reference implementation and
 its tests live in `conformance_test.go` at the repository root.
+
+## Applicability
+
+Schema v1 has no `applicability` field yet. Until v1.1 adds it, a harness
+may exclude a vector only with a documented reason in code (never
+silently): e.g. an honest empty response or a tracked divergence issue.
 
 ## Sync policy
 

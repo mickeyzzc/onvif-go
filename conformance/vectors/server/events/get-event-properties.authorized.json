@@ -22,8 +22,8 @@
     "http_status": 200,
     "soap_action": "GetEventPropertiesResponse",
     "assertions": [
-      { "xpath": "//tev:TopicSet", "op": "present" },
-      { "xpath": "//tev:FixedTopicSet", "op": "present" }
+      { "xpath": "//wstop:TopicSet", "op": "present" },
+      { "xpath": "//wsnt:FixedTopicSet", "op": "present" }
     ]
   },
   "normalize": []
