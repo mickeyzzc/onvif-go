@@ -297,6 +297,8 @@ macOS（amd64/arm64）、Windows（amd64）——下载、`chmod +x`、对照
 
 ## 开发
 
+跨语言 ONVIF 一致性向量（与 Rust/C 姊妹库共享）在 [`conformance/`](conformance/README.md)：schema v1、归一化白名单与同步规约均见该文档。
+
 ```bash
 make build    # go build ./...
 make test     # go test -race ./...
