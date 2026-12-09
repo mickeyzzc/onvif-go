@@ -42,6 +42,19 @@ Out of scope: consumers' TLS termination choices, credential storage,
 HTTP server hardening beyond the library's own limits (those belong to the
 embedding application).
 
+## Security posture
+
+| Surface | Default | Rationale |
+|---|---|---|
+| Server authentication | `server.DefaultConfig()` ships **empty credentials** (everything open); with a pair configured, write-style actions require authentication and reads stay open | NVR discovery and capability reads must work before credentials are provisioned; embedders must set a pair to protect control |
+| WS-Security | Client default is UsernameToken PasswordDigest; the server always accepts Digest and accepts PasswordText per policy (default: accepted) | ONVIF baseline; plaintext exists for field firmware that cannot digest |
+| HTTP Digest | Client only (`onvif.AuthHTTPDigest`, SHA-256 aware); the server has no Digest transport | Hikvision-class firmware demands transport digest |
+| TLS | Server HTTPS when `TLSCertFile` and `TLSKeyFile` are both set; the client verifies certificates by default (`WithInsecureSkipVerify` is an explicit, documented testing option) | Profile T transport |
+| Discovery | Active/passive/directed WS-Discovery; datagrams are untrusted input | |
+
+Enforcement: `server/soap/auth.go` (per-action policy), `internal/soap`
+(token and transport), `wsdiscovery` (datagram parsing).
+
 ## Safe harbor
 
 Fuzzing and penetration testing against your own deployments, and
