@@ -465,16 +465,33 @@ func TestConformanceClientVectors(t *testing.T) {
 	if len(vectors) < 16 {
 		t.Fatalf("expected the P0 client set, got %d", len(vectors))
 	}
-	// Not driven here: each needs a live flow or an untyped API result.
+	// Capabilities this harness does not implement: vectors that require
+	// one are skipped with the capability named (schema v1.1 applicability).
+	capabilities := map[string]bool{
+		"live-flow":             false, // the pull-point dance is covered by the events tests
+		"multi-response-device": false, // the fake device answers every path the same way
+	}
+	// Not driven here for harness reasons that applicability does not model.
 	skipped := map[string]string{
-		"client/events/pull-messages/motion-alarm":      "needs a live pull-point subscription (covered by events tests)",
 		"client/device/get-system-date-and-time/normal": "Device().GetSystemDateAndTime returns interface{} (untyped)",
-		"client/media2/get-profiles/tr2-shape":          "Media2 endpoint discovery needs a multi-response fake device",
 	}
 	for _, v := range vectors {
 		if reason, skip := skipped[v.ID]; skip {
 			t.Logf("skip %s: %s", v.ID, reason)
 			continue
+		}
+		if v.Applicability != nil {
+			missing := ""
+			for _, capability := range v.Applicability.Requires {
+				if !capabilities[capability] {
+					missing = capability
+					break
+				}
+			}
+			if missing != "" {
+				t.Logf("skip %s: harness lacks capability %q", v.ID, missing)
+				continue
+			}
 		}
 		response := strings.Join(v.Response, "\n")
 

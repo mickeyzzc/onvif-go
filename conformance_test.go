@@ -40,6 +40,10 @@ type conformancePreconditions struct {
 	Auth string `json:"auth"`
 }
 
+type conformanceApplicability struct {
+	Requires []string `json:"requires"`
+}
+
 type conformanceVector struct {
 	ID            string                    `json:"id"`
 	Kind          string                    `json:"kind"`
@@ -53,11 +57,19 @@ type conformanceVector struct {
 	Response      []string                  `json:"response"`
 	Expect        conformanceExpect         `json:"expect"`
 	Normalize     []string                  `json:"normalize"`
+	Applicability *conformanceApplicability `json:"applicability"`
 }
 
 var (
 	conformanceIDPattern = regexp.MustCompile(`^(server|client)/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+$`)
-	conformanceServices  = map[string]bool{
+	// conformanceCapabilities is the v1.1 applicability vocabulary: a
+	// harness declares which of these it implements; a vector that
+	// requires one is skipped (with the reason logged) elsewhere.
+	conformanceCapabilities = map[string]bool{
+		"live-flow":             true,
+		"multi-response-device": true,
+	}
+	conformanceServices = map[string]bool{
 		"device": true, "media": true, "media2": true, "ptz": true, "events": true,
 		"imaging": true, "analytics": true, "security": true, "discovery": true,
 	}
@@ -176,6 +188,21 @@ func validateConformanceVector(t *testing.T, path string, v conformanceVector) {
 			if !*v.Expect.OK && v.Expect.Error == "" {
 				t.Errorf("%s: failed client vector needs expect.error", path)
 			}
+		}
+	}
+	if v.Applicability != nil {
+		if len(v.Applicability.Requires) == 0 {
+			t.Errorf("%s: applicability without requires is a no-op", path)
+		}
+		seen := map[string]bool{}
+		for _, capability := range v.Applicability.Requires {
+			if !conformanceCapabilities[capability] {
+				t.Errorf("%s: unknown applicability capability %q", path, capability)
+			}
+			if seen[capability] {
+				t.Errorf("%s: duplicate applicability capability %q", path, capability)
+			}
+			seen[capability] = true
 		}
 	}
 }
