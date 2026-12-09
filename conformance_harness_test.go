@@ -470,7 +470,6 @@ func TestConformanceClientVectors(t *testing.T) {
 		"client/events/pull-messages/motion-alarm":      "needs a live pull-point subscription (covered by events tests)",
 		"client/device/get-system-date-and-time/normal": "Device().GetSystemDateAndTime returns interface{} (untyped)",
 		"client/media2/get-profiles/tr2-shape":          "Media2 endpoint discovery needs a multi-response fake device",
-		"client/media/get-stream-uri/empty-uri":         "both clients reject an empty URI (ErrEmptyMediaURI); vector expectation to be corrected",
 	}
 	for _, v := range vectors {
 		if reason, skip := skipped[v.ID]; skip {
@@ -495,8 +494,11 @@ func TestConformanceClientVectors(t *testing.T) {
 			continue
 		}
 
+		// The recorded device behavior decides the HTTP status: a SOAP
+		// Fault was a 400, a well-formed but unusable response (for
+		// example an empty tt:Uri) was a 200 the client had to reject.
 		status := http.StatusOK
-		if v.Expect.OK != nil && !*v.Expect.OK {
+		if strings.Contains(response, "Fault>") {
 			status = http.StatusBadRequest
 		}
 		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -579,6 +581,12 @@ func TestConformanceClientVectors(t *testing.T) {
 			}
 		case "GetStreamUri":
 			uri, callErr := client.Media().GetStreamURI(ctx, "main")
+			if v.Expect.OK != nil && !*v.Expect.OK {
+				if !errors.Is(callErr, onvif.ErrEmptyMediaURI) {
+					t.Fatalf("%s: got %v, want ErrEmptyMediaURI", v.ID, callErr)
+				}
+				continue
+			}
 			if callErr != nil {
 				t.Fatalf("%s: %v", v.ID, callErr)
 			}
