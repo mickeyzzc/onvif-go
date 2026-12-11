@@ -26,6 +26,11 @@ func main() {
 		panic(err)
 	}
 	ctx := context.Background()
+	// Foreign servers may serve Media on its own path: resolve the
+	// service endpoints from GetServices/GetCapabilities first.
+	if err := client.Initialize(ctx); err != nil {
+		panic(fmt.Sprintf("Initialize: %v", err))
+	}
 
 	info, err := client.Device().GetDeviceInformation(ctx)
 	if err != nil {
