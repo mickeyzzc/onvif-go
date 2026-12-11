@@ -145,10 +145,10 @@ executes the pairs that can run from sibling checkouts:
 |---|---|---|
 | onvif-go client -> onvif-rs server | `cross/go_client_probe` + the onvif-rs `conformance_server` example | runnable |
 | onvif-rs client -> onvif-go server | the onvif-rs `conformance_client` example + `cross/go_server` | runnable |
-| onvif-go client -> onvif-c server | — | not yet: the C server runs only inside its host fake-httpd harness; a socket shim is needed |
+| onvif-go client -> onvif-c server | `cross/go_client_probe` + onvif-c `tests/cross_server.c` (host socket shim) | runnable |
 
-Run `conformance/cross/run-cross.sh` (needs `../onvif-rs` or
-`ONVIF_RS_DIR`, plus go and python3). The probes are smoke-level: device
+Run `conformance/cross/run-cross.sh` (needs `../onvif-rs`/`../onvif-c` or
+`ONVIF_RS_DIR`/`ONVIF_C_DIR`, plus cargo, cc, go and python3). The probes are smoke-level: device
 information, capabilities, profiles, stream/snapshot URI. A difference found
 this way gets an issue before a vector or an expectation changes.
 
