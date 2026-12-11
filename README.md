@@ -339,7 +339,7 @@ virtual camera × CLI × NVR end-to-end tutorial. Fixes and new pages land
 here by PR.
 ## Development
 
-Cross-library ONVIF conformance vectors (shared with the Rust and C siblings) live in [`conformance/`](conformance/README.md) — schema v1, normalization whitelist and sync policy are documented there.
+Cross-library ONVIF conformance vectors (shared with the Rust and C siblings) live in [`conformance/`](conformance/README.md) — schema v1.1 (`applicability.requires`), normalization whitelist and sync policy are documented there.
 
 ```bash
 make build    # go build ./...
