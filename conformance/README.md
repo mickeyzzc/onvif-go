@@ -136,6 +136,22 @@ A harness may skip a vector only in one of these cases, never silently:
 
 Harness capability sets and surface limits live in the harness code.
 
+## Cross matrix (P2)
+
+`matrix.json` declares the client x server pairs. `cross/run-cross.sh`
+executes the pairs that can run from sibling checkouts:
+
+| Pair | Runner | Status |
+|---|---|---|
+| onvif-go client -> onvif-rs server | `cross/go_client_probe` + the onvif-rs `conformance_server` example | runnable |
+| onvif-rs client -> onvif-go server | the onvif-rs `conformance_client` example + `cross/go_server` | runnable |
+| onvif-go client -> onvif-c server | — | not yet: the C server runs only inside its host fake-httpd harness; a socket shim is needed |
+
+Run `conformance/cross/run-cross.sh` (needs `../onvif-rs` or
+`ONVIF_RS_DIR`, plus go and python3). The probes are smoke-level: device
+information, capabilities, profiles, stream/snapshot URI. A difference found
+this way gets an issue before a vector or an expectation changes.
+
 ## Sync policy
 
 - This repo is canonical for schema v1; the copies in `onvif-rs` /
