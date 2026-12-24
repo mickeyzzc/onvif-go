@@ -46,10 +46,14 @@ type Profile struct {
 }
 
 // ConfigurationRef references one inline configuration by token and name.
+// In the CreateProfile request form, Type carries the
+// tr2:ConfigurationEnumeration value (VideoSource/VideoEncoder/…) and Token
+// the configuration token (or is empty to let the device choose).
 type ConfigurationRef struct {
 	Token    string `xml:"token,attr"`
 	Name     string `xml:"Name"`
 	UseCount int    `xml:"UseCount"`
+	Type     string `xml:"-"`
 }
 
 // VideoEncoderConfiguration is tt:VideoEncoder2Configuration: a free

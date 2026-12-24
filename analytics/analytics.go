@@ -100,20 +100,68 @@ func (s *Service) GetServiceCapabilities(ctx context.Context) (*Capabilities, er
 	}, nil
 }
 
+// itemListDescriptionIn decodes tt:ItemListDescription. Official devices
+// emit SimpleItemDescription/ElementItemDescription children; legacy
+// firmware emits the one-word Item form, so both are accepted.
+type itemListDescriptionIn struct {
+	SimpleItems  []ItemDescription `xml:"SimpleItemDescription"`
+	ElementItems []ItemDescription `xml:"ElementItemDescription"`
+	LegacyItems  []ItemDescription `xml:"Item"`
+}
+
+func (l itemListDescriptionIn) parameters() []ItemDescription {
+	items := make([]ItemDescription, 0, len(l.SimpleItems)+len(l.ElementItems)+len(l.LegacyItems))
+	items = append(items, l.SimpleItems...)
+	items = append(items, l.ElementItems...)
+	items = append(items, l.LegacyItems...)
+
+	return items
+}
+
+func (l *itemListDescriptionIn) toPublic() *ItemListDescription {
+	if l == nil {
+		return nil
+	}
+
+	simple := make([]ItemDescription, 0, len(l.SimpleItems)+len(l.LegacyItems))
+	simple = append(simple, l.SimpleItems...)
+	simple = append(simple, l.LegacyItems...)
+
+	return &ItemListDescription{
+		SimpleItems:  simple,
+		ElementItems: append([]ItemDescription(nil), l.ElementItems...),
+	}
+}
+
+type messageDescriptionExtensionIn struct {
+	InnerXML string `xml:",innerxml"`
+}
+
+type messageDescriptionIn struct {
+	ParentTopic string                         `xml:"ParentTopic"`
+	IsProperty  bool                           `xml:"IsProperty,attr"`
+	Source      *itemListDescriptionIn         `xml:"Source"`
+	Key         *itemListDescriptionIn         `xml:"Key"`
+	Data        *itemListDescriptionIn         `xml:"Data"`
+	Extension   *messageDescriptionExtensionIn `xml:"Extension"`
+}
+
+type configDescriptionIn struct {
+	Name         string                 `xml:"Name,attr"`
+	Fixed        bool                   `xml:"fixed,attr"`
+	MaxInstances int                    `xml:"maxInstances,attr"`
+	Parameters   itemListDescriptionIn  `xml:"Parameters"`
+	Messages     []messageDescriptionIn `xml:"Messages"`
+}
+
 // GetSupportedAnalyticsModules returns the module types a configuration
-// accepts, with their parameters.
+// accepts, with their parameters and emitted message descriptions.
 func (s *Service) GetSupportedAnalyticsModules(ctx context.Context, configurationToken string) (*Supported, error) {
 	type response struct {
 		XMLName   xml.Name `xml:"GetSupportedAnalyticsModulesResponse"`
 		Supported struct {
-			ContentSchemaLocations []string `xml:"AnalyticsModuleContentSchemaLocation"`
-			Descriptions           []struct {
-				Name       string `xml:"Name,attr"`
-				Parameters []struct {
-					Name string `xml:"Name,attr"`
-					Type string `xml:"Type,attr"`
-				} `xml:"Parameters>Item"`
-			} `xml:"AnalyticsModuleDescription"`
+			ContentSchemaLocations []string              `xml:"AnalyticsModuleContentSchemaLocation"`
+			Descriptions           []configDescriptionIn `xml:"AnalyticsModuleDescription"`
 		} `xml:"SupportedAnalyticsModules"`
 	}
 
@@ -126,19 +174,14 @@ func (s *Service) GetSupportedAnalyticsModules(ctx context.Context, configuratio
 	return toSupported(resp.Supported.ContentSchemaLocations, resp.Supported.Descriptions), nil
 }
 
-// GetSupportedRules returns the rule types a configuration accepts.
+// GetSupportedRules returns the rule types a configuration accepts, with
+// their parameters and emitted message descriptions.
 func (s *Service) GetSupportedRules(ctx context.Context, configurationToken string) (*Supported, error) {
 	type response struct {
 		XMLName   xml.Name `xml:"GetSupportedRulesResponse"`
 		Supported struct {
-			ContentSchemaLocations []string `xml:"RuleContentSchemaLocation"`
-			Descriptions           []struct {
-				Name       string `xml:"Name,attr"`
-				Parameters []struct {
-					Name string `xml:"Name,attr"`
-					Type string `xml:"Type,attr"`
-				} `xml:"Parameters>Item"`
-			} `xml:"RuleDescription"`
+			ContentSchemaLocations []string              `xml:"RuleContentSchemaLocation"`
+			Descriptions           []configDescriptionIn `xml:"RuleDescription"`
 		} `xml:"SupportedRules"`
 	}
 
@@ -151,19 +194,27 @@ func (s *Service) GetSupportedRules(ctx context.Context, configurationToken stri
 	return toSupported(resp.Supported.ContentSchemaLocations, resp.Supported.Descriptions), nil
 }
 
-func toSupported(locations []string, descriptions []struct {
-	Name       string `xml:"Name,attr"`
-	Parameters []struct {
-		Name string `xml:"Name,attr"`
-		Type string `xml:"Type,attr"`
-	} `xml:"Parameters>Item"`
-},
-) *Supported {
+func toSupported(locations []string, descriptions []configDescriptionIn) *Supported {
 	supported := &Supported{ContentSchemaLocations: locations}
 	for _, d := range descriptions {
-		desc := ConfigDescription{Name: d.Name}
-		for _, p := range d.Parameters {
-			desc.Parameters = append(desc.Parameters, ItemDescription{Name: p.Name, Type: p.Type})
+		desc := ConfigDescription{
+			Name:         d.Name,
+			Fixed:        d.Fixed,
+			MaxInstances: d.MaxInstances,
+			Parameters:   d.Parameters.parameters(),
+		}
+		for _, m := range d.Messages {
+			message := MessageDescription{
+				ParentTopic: m.ParentTopic,
+				IsProperty:  m.IsProperty,
+				Source:      m.Source.toPublic(),
+				Key:         m.Key.toPublic(),
+				Data:        m.Data.toPublic(),
+			}
+			if m.Extension != nil {
+				message.Extension = &MessageDescriptionExtension{InnerXML: m.Extension.InnerXML}
+			}
+			desc.Messages = append(desc.Messages, message)
 		}
 
 		supported.Descriptions = append(supported.Descriptions, desc)

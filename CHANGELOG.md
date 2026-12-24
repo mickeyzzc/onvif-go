@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`media2`: profile create/delete and the OSD family**: `CreateProfile`,
+  `DeleteProfile`, `GetOSDs`, `GetOSD` (the `OSDToken` filter on the Media2
+  `GetOSDs` operation), `SetOSD`, `CreateOSD`, `DeleteOSD` and
+  `GetOSDOptions` complete the ver20/media client surface. Requests follow
+  the tr2-local wrapper / `tt:` schema-payload split, and the OSD model
+  covers the `tt:OSDConfiguration` text/image/position/color fields and
+  `tt:OSDConfigurationOptions`.
+- **`analytics`: ConfigDescription message descriptions**: `ConfigDescription`
+  now carries the full `tt:ConfigDescription` surface (`fixed`,
+  `maxInstances`, parameters and `Messages`), with `MessageDescription` /
+  `MessageDescriptionExtension` types decoding Source/Key/Data
+  `ItemListDescription` groups, `ParentTopic`, `IsProperty` and vendor
+  extension XML from `GetSupportedAnalyticsModules` and
+  `GetSupportedRules`.
+- **`metadata`: PTZ/Event/SensorData stream members**: `metadata.Parse` now
+  decodes the remaining `tt:MetadataStream` children — `tt:PTZ` status
+  samples, `tt:Event` (`wsnt:NotificationMessage` topic/references and
+  `tt:Message` payload, including the lenient single-layer form), and
+  `tt:SensorData` samples.
+
 ## [v2.7.7] - 2026-12-24
 
 ### Added

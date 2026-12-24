@@ -144,6 +144,9 @@ for _, c := range cfgs {
 Requests follow the WSDL contract (tr2-wrapped, `tt:` payload children);
 Media2 rides the media service endpoint unless pinned via
 `SetServiceEndpoint`. `GetStreamUri(protocol, profileToken)` completes
-the play path. Not implemented yet: profile create/delete and the
-audio/OSD families — ver10 media (`client.Media()`) remains the
-full-coverage surface for those.
+the play path; `CreateProfile`/`DeleteProfile` and the OSD family
+(`GetOSDs`, `GetOSD` via the `OSDToken` filter, `SetOSD`, `CreateOSD`,
+`DeleteOSD`, `GetOSDOptions`) extend the same profile/configuration
+model. Remaining Media2 families (video source, audio output/decoder,
+masks, receivers and audio clips) stay on ver10 media
+(`client.Media()`).

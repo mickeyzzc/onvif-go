@@ -286,23 +286,24 @@ paths.
 
 Deliberate scope boundaries (tracked for future capability packages):
 
-- **Media2 (ver20/media/wsdl)** — the codec-agnostic configuration model
-  is in (`onvif.Client.Media2()`: profiles with inline configurations,
-  video encoder configurations and per-encoding options — one entry per
-  codec with free-name `Encoding` (H264/H265/AV1/…), set with verbatim
-  encoding pass-through, stream URI, snapshot URI, encoder instance
-  counts, multicast start/stop, `SetSynchronizationPoint`, service
-  capabilities, audio encoder and metadata configuration families).
-  `Initialize` discovers Media2-only devices: when GetCapabilities
-  carries no ver10 Media XAddr, the ver20/media endpoint is probed via
-  GetServices and wired for `Media2()` calls. Profile create/delete and
-  the OSD family are not implemented yet; ver10 media remains the
-  full-coverage surface.
+- **Media2 (ver20/media/wsdl)** — the codec-agnostic model is in
+  (`onvif.Client.Media2()`: profiles with inline configurations, profile
+  create/delete, video encoder configurations and per-encoding options —
+  one entry per codec with free-name `Encoding` (H264/H265/AV1/…), set
+  with verbatim encoding pass-through, the OSD family (`GetOSDs`,
+  `OSDToken`-filtered `GetOSD`, `SetOSD`, `CreateOSD`, `DeleteOSD`,
+  `GetOSDOptions`), stream URI, snapshot URI, encoder instance counts,
+  multicast start/stop, `SetSynchronizationPoint`, service capabilities,
+  audio encoder and metadata configuration families). `Initialize`
+  discovers Media2-only devices: when GetCapabilities carries no ver10
+  Media XAddr, the ver20/media endpoint is probed via GetServices and
+  wired for `Media2()` calls. Ver10 media remains the compatibility
+  surface for legacy-only configuration families.
 - **Profile M** — the events PullPoint family, metadata configurations
   in profiles, and the analytics-service client (rule/module
   configuration CRUD, `onvif.Client.Analytics()`, v2.1.0) are in;
-  message descriptions in analytics `ConfigDescription` and the
-  metadata stream's PTZ/Event/SensorData members are not modeled yet.
+  analytics `ConfigDescription` message descriptions and the metadata
+  stream's PTZ/Event/SensorData members are modeled as well.
 - **Profile T** — TLS transport is supported on the server
   (`Config.TLSCertFile`/`TLSKeyFile`); advanced onboarding (PKI,
   802.1X, WS-Security beyond UsernameToken) is out of scope.
