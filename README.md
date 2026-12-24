@@ -86,8 +86,12 @@ mirroring the ONVIF service model:
   URIs (`GetStreamURIWithOptions`: RTSP/HTTP/UDP × unicast/multicast,
   namespace-tolerant response parsing), snapshots, encoder/audio/OSD
   configuration
-- `client.PTZ()` — moves, status, presets, configurations + options,
-  home position, auxiliary commands (wipers/heaters), nodes, service
+- `client.PTZ()` — moves, status, presets, preset tours
+  (`GetPresetTours` / `GetPresetTour` / `GetPresetTourOptions` /
+  `CreatePresetTour` / `ModifyPresetTour` / `OperatePresetTour` /
+  `RemovePresetTour`; optional, node capability on
+  `PTZNode.SupportedPresetTour`), configurations + options, home
+  position, auxiliary commands (wipers/heaters), nodes, service
   capabilities
 - `client.Imaging()` — exposure, focus, imaging settings, move options,
   spec-named `Stop`, service capabilities, imaging presets (18.12)

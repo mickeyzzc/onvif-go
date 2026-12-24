@@ -857,6 +857,12 @@ func (s *Service) GetNodes(ctx context.Context) ([]*PTZNode, error) {
 			ContinuousPanTiltVelocitySpace  []space2DOut `xml:"ContinuousPanTiltVelocitySpace"`
 			ContinuousZoomVelocitySpace     []space1DOut `xml:"ContinuousZoomVelocitySpace"`
 		} `xml:"SupportedPTZSpaces"`
+		Extension *struct {
+			SupportedPresetTour *struct {
+				MaxTours   int                   `xml:"MaximumNumberOfPresetTours"`
+				Operations []PresetTourOperation `xml:"PTZPresetTourOperation"`
+			} `xml:"SupportedPresetTour"`
+		} `xml:"Extension"`
 	}
 
 	type GetNodesResponse struct {
@@ -910,6 +916,13 @@ func (s *Service) GetNodes(ctx context.Context) ([]*PTZNode, error) {
 				RelativeZoomTranslationSpace:    to1D(n.Spaces.RelativeZoomTranslationSpace),
 				ContinuousPanTiltVelocitySpace:  to2D(n.Spaces.ContinuousPanTiltVelocitySpace),
 				ContinuousZoomVelocitySpace:     to1D(n.Spaces.ContinuousZoomVelocitySpace),
+			}
+		}
+		if n.Extension != nil && n.Extension.SupportedPresetTour != nil {
+			sup := n.Extension.SupportedPresetTour
+			node.SupportedPresetTour = &PTZPresetTourSupported{
+				MaximumNumberOfPresetTours: sup.MaxTours,
+				Operations:                 sup.Operations,
 			}
 		}
 		nodes = append(nodes, node)
