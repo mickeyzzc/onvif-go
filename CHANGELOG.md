@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`ptz`: PresetTour client facade (#190)**: `GetPresetTours`,
+  `GetPresetTour`, `GetPresetTourOptions`, `CreatePresetTour`,
+  `ModifyPresetTour`, `OperatePresetTour` and `RemovePresetTour` cover the
+  optional ONVIF PresetTour service so consumers can detect native tour
+  support and drive it (start/stop/pause) instead of orchestrating preset
+  recalls. `PTZNode.SupportedPresetTour` exposes the node capability
+  (maximum tours + supported operations). `PresetTourOperationResume` is a
+  named alias for `Start` — the ONVIF schema has no `Resume` value. The
+  process-detail choice (`PresetToken` / `Home` / `PTZPosition`) is
+  validated client-side, and `ModifyPresetTour` emits schema-namespaced
+  `tt` children for the full tour configuration.
+
 ## [v2.7.6] - 2026-11-11
 
 ### Fixed
