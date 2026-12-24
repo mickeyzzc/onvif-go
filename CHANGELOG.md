@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v2.7.7] - 2026-12-24
+
 ### Added
 
 - **`ptz`: PresetTour client facade (#190)**: `GetPresetTours`,
