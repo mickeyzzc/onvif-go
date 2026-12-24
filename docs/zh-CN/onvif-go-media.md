@@ -129,5 +129,8 @@ for _, c := range cfgs {
 
 请求遵循 WSDL 契约（tr2 包装、`tt:` 载荷子元素）；Media2 默认搭媒体
 服务 endpoint，可用 `SetServiceEndpoint` 钉住。`GetStreamUri(protocol,
-profileToken)` 补齐播放路径。未实现：profile 增删与音频/OSD 族——这些仍以
-ver10 media（`client.Media()`）为全覆盖面。
+profileToken)` 补齐播放路径；`CreateProfile`/`DeleteProfile` 与 OSD 配置族
+（`GetOSDs`、按 `OSDToken` 过滤的 `GetOSD`、`SetOSD`、`CreateOSD`、
+`DeleteOSD`、`GetOSDOptions`）沿用同一 profile/配置模型。其余 Media2 族
+（视频源、音频输出/解码器、遮罩、接收器与音频片段）仍以 ver10 media
+（`client.Media()`）为兼容面。
