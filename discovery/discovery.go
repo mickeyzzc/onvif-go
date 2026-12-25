@@ -105,13 +105,34 @@ func DiscoverWithOptions(ctx context.Context, timeout time.Duration, opts *Disco
 		}
 	}
 
-	conn, err := net.ListenMulticastUDP("udp", iface, addr)
+	// The probe socket binds an EPHEMERAL wildcard port and joins the
+	// multicast group, instead of binding the group address the way
+	// net.ListenMulticastUDP does (the previous implementation). Cameras
+	// reply UNICAST to the probe's source address, and the kernel only
+	// delivers a unicast datagram to a socket whose bind address matches the
+	// destination — a socket bound to the group address never matches the
+	// host address and structurally cannot see the replies (issue #194).
+	// NAS platforms that run their own discovery daemon (fnOS and friends)
+	// additionally hold UDP 3702 for themselves, so a group-address bind
+	// loses there by construction. An ephemeral port is exclusive to this
+	// socket, so the replies always arrive; joining the group keeps
+	// multicast-form ProbeMatches reachable.
+	conn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4zero, Port: 0})
 	if err != nil {
-		return nil, fmt.Errorf("failed to listen on multicast address: %w", err)
+		return nil, fmt.Errorf("failed to create probe socket: %w", err)
 	}
 	defer func() {
 		_ = conn.Close()
 	}()
+
+	if iface != nil {
+		if err := setProbeMulticastInterface(conn, iface); err != nil {
+			return nil, fmt.Errorf("failed to select multicast interface: %w", err)
+		}
+	}
+	if err := joinProbeMulticastGroup(conn, iface, addr.IP); err != nil {
+		return nil, fmt.Errorf("failed to join discovery multicast group: %w", err)
+	}
 
 	// Set read deadline
 	if err := conn.SetReadDeadline(time.Now().Add(timeout)); err != nil {
