@@ -49,6 +49,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`discovery`: the WS-Discovery probe socket receives unicast ProbeMatches (#194)**:
+  the probe socket used `net.ListenMulticastUDP`, which binds the group
+  address (`239.255.255.250:3702`). Cameras reply UNICAST to the probe's
+  source address, and the kernel only delivers a unicast datagram to a
+  socket whose bind address matches the destination — the group-address
+  bind never matches the host address, so active discovery structurally
+  could not see the replies. NAS platforms that run their own discovery
+  daemon on UDP 3702 (fnOS and friends) additionally win every unicast
+  delivery to that port, so scans on such hosts always returned zero
+  devices while the passive Hello listener masked the breakage. The probe
+  socket now binds an ephemeral wildcard port and joins the multicast
+  group via `IP_ADD_MEMBERSHIP` (stdlib-only, per-platform setsockopt
+  helpers mirroring `net`'s own sockoptip files); the ephemeral port is
+  exclusive, so replies always arrive, and `NetworkInterface` semantics
+  are preserved via `IP_MULTICAST_IF`.
+
 - **`server`: consumer-address length validated at Subscribe time (#165)**:
   a `ConsumerReference/Address` beyond 2048 bytes is rejected with an
   `Invalid ConsumerReference` sender fault naming the cap — beyond ~2 KB no
